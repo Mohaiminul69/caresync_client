@@ -38,8 +38,46 @@ export type Appointment = {
   cancelReason: string | null;
   transactionId: string | null;
   paidAt: string | null;
+  attended: boolean;
+  prescription: Prescription | null;
   createdAt: string;
+  /** Doctor and admin views only. */
+  doctorNotes?: string;
   patient?: { id: string; name: string; email: string };
+};
+
+export type Medicine = { name: string; dose: string; when: string; duration: string };
+
+export type Prescription = {
+  diagnosis: string;
+  medicines: Medicine[];
+  advice: string;
+  followUpDate: string | null;
+  issuedAt: string | null;
+  updatedAt: string;
+};
+
+export type Visit = {
+  id: string;
+  ref: string;
+  date: string;
+  startTime: string;
+  mode: ConsultMode;
+  status: AppointmentStatus;
+  reason: string;
+  attended: boolean;
+  diagnosis: string | null;
+  medicines: string[];
+};
+
+export type OperatorAnalytics = {
+  totalAppointments: number;
+  totalRevenue: number;
+  month: { label: string; appointments: number; revenue: number };
+  growth: number | null;
+  rating: { average: number; count: number };
+  today: { total: number; completed: number; inProgress: number };
+  monthly: { month: string; appointments: number; revenue: number }[];
 };
 
 /** Badge colours from the DashPatient design. */

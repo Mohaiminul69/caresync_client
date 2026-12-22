@@ -2,11 +2,13 @@
 
 import {
   CalendarDays,
+  ChartColumn,
   Clock,
   CreditCard,
   Home,
   LayoutGrid,
   LogOut,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -27,7 +29,11 @@ const MENUS: Record<string, Item[]> = {
     { label: "My Appointments", href: "/dashboard/patient", icon: CalendarDays },
     { label: "Payment History", href: "/dashboard/patient#payments", icon: CreditCard },
   ],
-  operator: [{ label: "Schedule & Slots", href: "/dashboard/operator", icon: Clock }],
+  operator: [
+    { label: "Schedule & Slots", href: "/dashboard/operator#slots", icon: Clock },
+    { label: "Patient Queue", href: "/dashboard/operator#queue", icon: Users },
+    { label: "Analytics & Earnings", href: "/dashboard/operator#analytics", icon: ChartColumn },
+  ],
   admin: [{ label: "Overview", href: "/dashboard/admin", icon: LayoutGrid }],
 };
 
@@ -85,9 +91,10 @@ export function Sidebar() {
         <span className="hidden px-3 pb-2 text-xs font-semibold tracking-[0.08em] text-[#8FA6B2] uppercase lg:block">
           Menu
         </span>
-        {MENUS[role].map((item) => {
+        {MENUS[role].map((item, index) => {
           const [path, anchor] = item.href.split("#");
-          const active = pathname === path && (anchor ? hash === `#${anchor}` : !hash);
+          // With no #section in the URL, the first entry of the page is the active one.
+          const active = pathname === path && (hash ? hash === `#${anchor}` : index === 0);
           return (
             <Link
               key={item.href}

@@ -126,6 +126,11 @@ export function AppointmentCard({ appt, onChange }: { appt: Appointment; onChang
               Cancel appointment
             </button>
           ))}
+        {appt.prescription && (
+          <Link href={`/dashboard/patient/prescriptions/${appt.id}`} className={outline}>
+            View prescription
+          </Link>
+        )}
         {appt.transactionId && (
           <Link href={`/dashboard/patient/receipts/${appt.transactionId}`} className={outline}>
             View receipt
