@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CareSync (Client)
 
-## Getting Started
+CareSync is a telehealth booking platform for Bangladesh. Patients find BMDC-verified specialists, book in-person or video slots, pay through SSLCommerz (sandbox) and keep their prescriptions and receipts in one place. Doctors manage their slots, patient queue and earnings. Admins verify doctors and oversee the platform.
 
-First, run the development server:
+This repository is the Next.js front end. The API lives in [caresync_server](https://github.com/Mohaiminul69/caresync_server).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Live site:** https://caresyncclient.vercel.app
+- **Live API:** https://caresyncserver.vercel.app
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Demo accounts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@caresync.com | Admin@1234 |
+| Doctor (operator) | nusrat.jahan@caresync.com | Doctor@1234 |
+| Patient | patient@caresync.com | Patient@1234 |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Every seeded doctor signs in as `first.last@caresync.com` with `Doctor@1234`. Payments use the SSLCommerz **sandbox**, so no real money moves. Use the test cards or mobile banking OTPs shown on the sandbox page.
 
-## Learn More
+## Features
 
-To learn more about Next.js, take a look at the following resources:
+**Public site**
+- Home page with search, departments, featured specialists and testimonials.
+- Doctor search with department, fee range, city, sort and pagination. Doctor profiles with reviews and live slot availability.
+- AI Health Assistant: describe symptoms to get the urgency, the right department and three real CareSync doctors with open slots. Emergencies are sent to 999. A medical disclaimer is shown throughout.
+- About, Contact (form saves a support ticket, plus a hotline and a map), Privacy and Terms pages.
+- Dark mode on every page.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Auth**
+- Email and password (min 6 characters, one uppercase, one lowercase) or Google sign-in, via Better Auth.
+- Users register as a patient or a doctor. Admin can never be chosen at sign-up.
+- Dashboard routes redirect to login when signed out.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Patient dashboard** (`/dashboard/patient`)
+- Appointments by status (Pending, Confirmed, Completed, Cancelled), cancellation of unpaid bookings, and payment of pending ones.
+- Payment history, printable receipts and prescriptions (print or save as PDF).
+- Saved Specialists: tap the heart on any doctor card.
 
-## Deploy on Vercel
+**Doctor dashboard** (`/dashboard/operator`)
+- Doctor application with licence documents. Shows verification status until approved.
+- Slot manager: date, start and end time, fee and mode. Overlapping slots are refused.
+- Patient queue: visit history, attendance, Pending → In-Progress → Completed, prescriptions and private notes.
+- Analytics: revenue, monthly volume, average rating and growth.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Admin dashboard** (`/dashboard/admin`)
+- Global analytics, and doctor verification (approve, reject or suspend, with licence documents and a Top Rated badge).
+- Users and roles (change a role, suspend an account), departments, transactions with CSV export, all bookings, and support tickets.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Every role:** Profile Settings with name, phone, bio and a photo uploaded to ImgBB.
+
+## Tech
+
+Next.js 16 (App Router, React Compiler), TypeScript, Tailwind CSS v4, Better Auth, sonner, lucide-react, next-themes.
+
+All `/api/*` requests are proxied to the API server (see `next.config.ts`). That keeps auth cookies on the same origin and avoids CORS.
+
+## Local setup
+
+1. Start the API first (see the server README). It runs on http://localhost:5000.
+2. Install and configure:
+
+   ```bash
+   npm install
+   cp .env.example .env.local   # API_URL=http://localhost:5000
+   npm run dev
+   ```
+
+3. Open http://localhost:3000.
+
+| Variable | Purpose |
+| --- | --- |
+| `API_URL` | Base URL of the API server. Read at build time, so redeploy after changing it. |
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+
+## Deployment
+
+Deployed on Vercel from `main`. Set `API_URL=https://caresyncserver.vercel.app` in the project's environment variables.

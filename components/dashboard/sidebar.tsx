@@ -5,17 +5,23 @@ import {
   ChartColumn,
   Clock,
   CreditCard,
+  Heart,
   Home,
   LayoutGrid,
+  LifeBuoy,
   Layers,
   LogOut,
+  Moon,
+  Sun,
   ShieldCheck,
+  UserCog,
   Users,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -26,16 +32,20 @@ import { cn } from "@/lib/utils";
 
 type Item = { label: string; href: string; icon: LucideIcon };
 
-// More entries join as their pages are built (queue, earnings, admin tools, profile).
+const PROFILE: Item = { label: "Profile Settings", href: "/dashboard/profile", icon: UserCog };
+
 const MENUS: Record<string, Item[]> = {
   user: [
     { label: "My Appointments", href: "/dashboard/patient", icon: CalendarDays },
     { label: "Payment History", href: "/dashboard/patient#payments", icon: CreditCard },
+    { label: "Saved Specialists", href: "/dashboard/patient/saved", icon: Heart },
+    PROFILE,
   ],
   operator: [
     { label: "Schedule & Slots", href: "/dashboard/operator#slots", icon: Clock },
     { label: "Patient Queue", href: "/dashboard/operator#queue", icon: Users },
     { label: "Analytics & Earnings", href: "/dashboard/operator#analytics", icon: ChartColumn },
+    PROFILE,
   ],
   admin: [
     { label: "Overview", href: "/dashboard/admin#overview", icon: LayoutGrid },
@@ -44,6 +54,8 @@ const MENUS: Record<string, Item[]> = {
     { label: "Departments", href: "/dashboard/admin#departments", icon: Layers },
     { label: "Transactions", href: "/dashboard/admin#transactions", icon: Wallet },
     { label: "All Bookings", href: "/dashboard/admin#bookings", icon: CalendarDays },
+    { label: "Support Tickets", href: "/dashboard/admin#tickets", icon: LifeBuoy },
+    PROFILE,
   ],
 };
 
@@ -54,6 +66,7 @@ export function Sidebar() {
   const router = useRouter();
   const { data: session } = useSession();
   const [hash, setHash] = useState("");
+  const { resolvedTheme, setTheme } = useTheme();
   const role = session?.user.role ?? "user";
   const name = session?.user.name ?? "";
 
@@ -86,9 +99,14 @@ export function Sidebar() {
       </div>
 
       <div className="hidden items-center gap-3 rounded-2xl bg-navy-soft p-3.5 lg:flex">
-        <span className="flex size-10.5 shrink-0 items-center justify-center rounded-xl bg-[#DDF1EE] text-[15px] font-bold text-mint-ink">
-          {role === "admin" ? "AD" : initials(name)}
-        </span>
+        {session?.user.image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- profile photos come from any host
+          <img src={session.user.image} alt="" className="size-10.5 shrink-0 rounded-xl object-cover" />
+        ) : (
+          <span className="flex size-10.5 shrink-0 items-center justify-center rounded-xl bg-[#DDF1EE] text-[15px] font-bold text-mint-ink">
+            {role === "admin" ? "AD" : initials(name)}
+          </span>
+        )}
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate text-[15px] font-semibold text-white">{name}</span>
           <span className="mt-1 self-start rounded-full bg-aqua px-2 py-px text-[11px] font-bold text-navy">
@@ -124,6 +142,16 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-auto hidden flex-col gap-1 border-t border-[#1E4257] pt-4 lg:flex">
+        <button
+          type="button"
+          onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+          className="flex items-center gap-3 rounded-xl p-3 text-left text-[15px] hover:text-white"
+        >
+          <Moon aria-hidden className="size-5 dark:hidden" />
+          <Sun aria-hidden className="hidden size-5 dark:block" />
+          <span className="dark:hidden">Dark mode</span>
+          <span className="hidden dark:inline">Light mode</span>
+        </button>
         <Link href="/" className="flex items-center gap-3 rounded-xl p-3 text-[15px] hover:text-white">
           <Home aria-hidden className="size-5" />
           Back to website

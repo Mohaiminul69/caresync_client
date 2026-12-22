@@ -13,7 +13,8 @@ export function RoleGate({
   label,
   children,
 }: {
-  role: "user" | "operator" | "admin";
+  /** "any" lets every signed-in role through. */
+  role: "user" | "operator" | "admin" | "any";
   label: string;
   children: (session: Session) => React.ReactNode;
 }) {
@@ -21,7 +22,7 @@ export function RoleGate({
 
   if (isPending) return <Spinner />;
 
-  if (session?.user.role !== role) {
+  if (!session || (role !== "any" && session.user.role !== role)) {
     return (
       <section className="flex flex-col items-start gap-4 py-12">
         <h1 className="text-3xl font-extrabold tracking-tight">This dashboard is for {label}</h1>

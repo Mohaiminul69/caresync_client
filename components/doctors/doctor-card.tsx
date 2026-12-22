@@ -13,7 +13,7 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
     <article className="card-hover flex flex-col gap-4 rounded-[20px] border border-line bg-card p-5">
       <div className="flex items-start justify-between gap-3">
         <DoctorAvatar doctor={doctor} className="size-14 rounded-2xl text-lg" />
-        <SaveDoctorButton name={doctor.name} />
+        <SaveDoctorButton id={doctor.id} name={doctor.name} />
       </div>
 
       <div className="flex flex-col gap-0.5">

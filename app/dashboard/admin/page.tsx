@@ -6,6 +6,7 @@ import { BookingsTable } from "@/components/dashboard/admin/bookings-table";
 import { DepartmentsPanel } from "@/components/dashboard/admin/departments-panel";
 import { DoctorVerification } from "@/components/dashboard/admin/doctor-verification";
 import { OverviewPanel } from "@/components/dashboard/admin/overview-panel";
+import { TicketsPanel } from "@/components/dashboard/admin/tickets-panel";
 import { TransactionsTable } from "@/components/dashboard/admin/transactions-table";
 import { UsersTable } from "@/components/dashboard/admin/users-table";
 import { RoleGate } from "@/components/dashboard/role-gate";
@@ -41,6 +42,7 @@ function Dashboard({ selfId }: { selfId: string }) {
       </div>
       <TransactionsTable version={version} />
       <BookingsTable version={version} />
+      <TicketsPanel />
     </div>
   );
 }
