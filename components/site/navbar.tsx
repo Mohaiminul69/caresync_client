@@ -1,12 +1,14 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { Logo } from "@/components/site/logo";
 import { ThemeToggle } from "@/components/site/theme-toggle";
+import { dashboardPath, signOut, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -85,8 +87,51 @@ export function Navbar() {
 }
 
 function AuthLinks({ onNavigate }: { onNavigate: () => void }) {
+  const router = useRouter();
+  const { data: session, isPending } = useSession();
   const base =
-    "flex-1 whitespace-nowrap rounded-xl border px-5 py-2.5 text-center text-[15px] font-semibold";
+    "flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-5 py-2.5 text-center text-[15px] font-semibold";
+
+  if (isPending) {
+    return <span aria-hidden className="h-11 w-48 animate-pulse rounded-xl bg-soft" />;
+  }
+
+  if (session) {
+    const { user } = session;
+    async function logout() {
+      onNavigate();
+      await signOut();
+      toast.success("You have been logged out.");
+      router.push("/");
+      router.refresh();
+    }
+
+    return (
+      <>
+        <Link
+          href={dashboardPath(user.role)}
+          onClick={onNavigate}
+          className={cn(base, "border-brand bg-brand text-white hover:bg-brand-dark")}
+        >
+          {user.image ? (
+            // eslint-disable-next-line @next/next/no-img-element -- avatar URLs come from any host
+            <img src={user.image} alt="" className="size-6 rounded-full object-cover" />
+          ) : (
+            <LayoutDashboard aria-hidden className="size-4.5" />
+          )}
+          Dashboard
+        </Link>
+        <button
+          type="button"
+          onClick={logout}
+          className={cn(base, "border-line-strong text-ink hover:bg-soft")}
+        >
+          <LogOut aria-hidden className="size-4.5" />
+          Log out
+        </button>
+      </>
+    );
+  }
 
   return (
     <>
