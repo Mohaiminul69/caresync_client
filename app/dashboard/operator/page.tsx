@@ -1,51 +1,38 @@
 "use client";
 
-import { BadgeCheck, Loader2 } from "lucide-react";
-import Link from "next/link";
+import { BadgeCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { RoleGate, Spinner } from "@/components/dashboard/role-gate";
 import { SlotManager, type OwnDoctor } from "@/components/dashboard/slot-manager";
 import { ApiError, apiFetch } from "@/lib/api";
-import { dashboardPath, useSession } from "@/lib/auth-client";
 
 // The full doctor dashboard (queue, prescriptions, earnings) is built in step 7.
 export default function OperatorDashboard() {
-  const { data: session, isPending } = useSession();
+  return (
+    <RoleGate role="operator" label="doctors">
+      {(session) => <Dashboard name={session.user.name} />}
+    </RoleGate>
+  );
+}
+
+function Dashboard({ name }: { name: string }) {
   const [doctor, setDoctor] = useState<OwnDoctor | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const isOperator = session?.user.role === "operator";
 
   useEffect(() => {
-    if (!isOperator) return;
     apiFetch<{ data: OwnDoctor }>("/doctors/me")
       .then(({ data }) => setDoctor(data))
       .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load your profile."));
-  }, [isOperator]);
+  }, []);
 
-  if (isPending || (isOperator && !doctor && !error)) {
-    return (
-      <div className="flex justify-center py-24">
-        <Loader2 aria-label="Loading" className="size-6 animate-spin text-brand-ink" />
-      </div>
-    );
-  }
-
-  if (!isOperator) {
-    return (
-      <section className="shell flex flex-col items-start gap-4 py-20">
-        <h1 className="text-3xl font-extrabold tracking-tight">This dashboard is for doctors</h1>
-        <Link href={dashboardPath(session?.user.role)} className="rounded-xl bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark">
-          Go to my dashboard
-        </Link>
-      </section>
-    );
-  }
+  if (!doctor && !error) return <Spinner />;
 
   return (
-    <div className="shell flex flex-col gap-7 py-8">
+    <div className="flex flex-col gap-7">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="text-sm text-muted">Welcome back, {session.user.name}</div>
+          <div className="text-sm text-muted">Welcome back, {name}</div>
           <h1 className="text-[32px] font-extrabold tracking-tight">Doctor Dashboard</h1>
         </div>
         {doctor?.status === "verified" && (

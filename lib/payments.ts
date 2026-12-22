@@ -7,12 +7,14 @@ export type Payment = {
   tranId: string;
   ref: string;
   appointmentId: string;
+  doctorName?: string;
   amount: number;
   currency: "BDT";
   status: PaymentStatus;
   method: string | null;
   failReason: string | null;
   paidAt: string | null;
+  refundDue: boolean;
   createdAt: string;
 };
 

@@ -23,7 +23,7 @@ export default function DashboardPlaceholder() {
   const allowed = session && home === `/dashboard/${section}`;
 
   return (
-    <section className="shell flex flex-col items-start gap-4 py-20">
+    <section className="flex flex-col items-start gap-4 py-12">
       <h1 className="text-3xl font-extrabold tracking-tight">
         {allowed ? `Welcome, ${session.user.name}` : "This dashboard is not yours"}
       </h1>
