@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ApiError, apiFetch } from "@/lib/api";
 import { PLATFORM_FEE, type Appointment, type PublicSlot } from "@/lib/appointments";
 import { useSession } from "@/lib/auth-client";
+import { startPayment } from "@/lib/payments";
 import type { ConsultMode, Doctor } from "@/lib/doctors";
 import { addDays, dayOfMonth, formatDate, formatTime, monthYear, weekday } from "@/lib/time";
 import { cn, formatTaka } from "@/lib/utils";
@@ -51,22 +52,35 @@ export function BookingPanel({ doctor, initialSlots, today }: Props) {
     setDay(firstOpenDay(m));
   }
 
+  /** Book (holds the slot), then go straight to the SSLCommerz sandbox checkout. */
   async function book() {
     if (!selected) return;
     setBusy(true);
+    let appointment: Appointment;
     try {
-      const { data } = await apiFetch<{ data: Appointment }>("/appointments", {
+      ({ data: appointment } = await apiFetch<{ data: Appointment }>("/appointments", {
         method: "POST",
         body: JSON.stringify({ slotId: selected.id, reason: reason.trim() }),
-      });
-      setBooked(data);
-      toast.success(`Slot held. Booking ref ${data.ref}.`);
+      }));
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "Could not book this slot. Please try again.");
       if (err instanceof ApiError && err.status === 409) setSlotId(null);
-    } finally {
       setBusy(false);
       refresh();
+      return;
+    }
+    setBooked(appointment);
+    await pay(appointment);
+  }
+
+  async function pay(appointment: Appointment) {
+    setBusy(true);
+    try {
+      await startPayment(appointment.id);
+      // The browser is leaving for the gateway; keep the button busy.
+    } catch (err) {
+      setBusy(false);
+      toast.error(err instanceof ApiError ? err.message : "Could not open the payment page. Please try again.");
     }
   }
 
@@ -96,10 +110,16 @@ export function BookingPanel({ doctor, initialSlots, today }: Props) {
             ["Status", "Pending · Unpaid"],
           ]}
         />
-        <Link
-          href="/dashboard/patient"
-          className="flex min-h-13 items-center justify-center rounded-2xl bg-brand font-bold text-white hover:bg-brand-dark"
+        <button
+          type="button"
+          onClick={() => pay(booked)}
+          disabled={busy}
+          className="flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-brand font-bold text-white hover:bg-brand-dark disabled:opacity-60"
         >
+          {busy ? <Loader2 aria-hidden className="size-4.5 animate-spin" /> : <Lock aria-hidden className="size-4.5" />}
+          Pay {formatTaka(booked.total)} with SSLCommerz
+        </button>
+        <Link href="/dashboard/patient" className="text-center text-sm font-semibold text-brand-ink hover:underline">
           View my appointments
         </Link>
         <button
@@ -251,7 +271,7 @@ export function BookingPanel({ doctor, initialSlots, today }: Props) {
           className="flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-brand font-bold text-white hover:bg-brand-dark disabled:opacity-60"
         >
           {busy ? <Loader2 aria-hidden className="size-4.5 animate-spin" /> : <Lock aria-hidden className="size-4.5" />}
-          {selected ? `Book for ${formatTaka(fee + PLATFORM_FEE)}` : "Pick a slot to book"}
+          {selected ? `Pay ${formatTaka(fee + PLATFORM_FEE)} with SSLCommerz` : "Pick a slot to book"}
         </button>
       )}
       <p className="text-center text-[13px] leading-normal text-muted">
