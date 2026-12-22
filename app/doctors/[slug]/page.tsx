@@ -1,12 +1,15 @@
-import { BadgeCheck, CalendarClock, Sparkles, Star } from "lucide-react";
+import { BadgeCheck, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { BookingPanel } from "@/components/doctors/booking-panel";
 import { DoctorAvatar } from "@/components/doctors/doctor-avatar";
+import type { PublicSlot } from "@/lib/appointments";
 import { modeLabel, type DoctorDetail } from "@/lib/doctors";
 import { serverGet, ServerApiError } from "@/lib/server-api";
+import { dhakaToday } from "@/lib/time";
 import { formatTaka } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
@@ -44,7 +47,14 @@ const card = "rounded-3xl border border-line bg-card p-7";
 const label = "text-xs font-semibold tracking-[0.05em] text-muted uppercase";
 
 export default async function DoctorPage({ params }: { params: Params }) {
-  const { doctor, reviews } = await getDoctor((await params).slug);
+  const { slug } = await params;
+  const today = dhakaToday();
+  const [{ doctor, reviews }, slots] = await Promise.all([
+    getDoctor(slug),
+    serverGet<{ data: PublicSlot[] }>(`/doctors/${encodeURIComponent(slug)}/slots?from=${today}&days=7`)
+      .then((r) => r.data)
+      .catch(() => [] as PublicSlot[]),
+  ]);
   const totalReviews = Object.values(reviews.breakdown).reduce((a, b) => a + b, 0);
 
   return (
@@ -185,48 +195,7 @@ export default async function DoctorPage({ params }: { params: Params }) {
           </section>
         </div>
 
-        <aside
-          aria-label="Book a consultation"
-          className="flex w-full min-w-0 flex-[1_1_360px] flex-col gap-5 rounded-3xl border border-line bg-card p-6 shadow-search lg:sticky lg:top-6 lg:max-w-[420px]"
-        >
-          <h2 className="text-[21px] font-bold">Book a consultation</h2>
-          <div className="flex flex-col gap-2.5 rounded-2xl bg-soft p-4 text-[15px]">
-            <div className="flex justify-between gap-3">
-              <span className="text-muted">Consultation fee</span>
-              <b>{formatTaka(doctor.fee)}</b>
-            </div>
-            <div className="flex justify-between gap-3">
-              <span className="text-muted">Follow-up (14 days)</span>
-              <span>{formatTaka(doctor.followUpFee)}</span>
-            </div>
-            <div className="flex justify-between gap-3">
-              <span className="text-muted">Mode</span>
-              <span className="text-right">{modeLabel(doctor.modes)}</span>
-            </div>
-            <div className="flex justify-between gap-3">
-              <span className="text-muted">Consults</span>
-              <span className="text-right">{doctor.schedule}</span>
-            </div>
-          </div>
-          <div className="flex items-start gap-3 rounded-2xl border border-dashed border-line-strong p-4 text-sm text-body">
-            <CalendarClock aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-ink" />
-            Live slot booking for {doctor.name} is opening shortly. Check back soon to pick a time.
-          </div>
-          <button
-            type="button"
-            disabled
-            className="flex min-h-13 items-center justify-center rounded-2xl bg-brand font-bold text-white opacity-60"
-          >
-            Choose a slot
-          </button>
-          <Link
-            href="/ai-assistant"
-            className="flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-brand-ink hover:underline"
-          >
-            <Sparkles aria-hidden className="size-4" />
-            Not sure this is the right doctor? Ask CareSync AI
-          </Link>
-        </aside>
+        <BookingPanel doctor={doctor} initialSlots={slots} today={today} />
       </div>
     </div>
   );
