@@ -7,8 +7,11 @@ import {
   CreditCard,
   Home,
   LayoutGrid,
+  Layers,
   LogOut,
+  ShieldCheck,
   Users,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -34,7 +37,14 @@ const MENUS: Record<string, Item[]> = {
     { label: "Patient Queue", href: "/dashboard/operator#queue", icon: Users },
     { label: "Analytics & Earnings", href: "/dashboard/operator#analytics", icon: ChartColumn },
   ],
-  admin: [{ label: "Overview", href: "/dashboard/admin", icon: LayoutGrid }],
+  admin: [
+    { label: "Overview", href: "/dashboard/admin#overview", icon: LayoutGrid },
+    { label: "Doctor Verification", href: "/dashboard/admin#doctors", icon: ShieldCheck },
+    { label: "Users & Roles", href: "/dashboard/admin#users", icon: Users },
+    { label: "Departments", href: "/dashboard/admin#departments", icon: Layers },
+    { label: "Transactions", href: "/dashboard/admin#transactions", icon: Wallet },
+    { label: "All Bookings", href: "/dashboard/admin#bookings", icon: CalendarDays },
+  ],
 };
 
 const ROLE_LABEL: Record<string, string> = { user: "Patient", operator: "Doctor", admin: "Admin" };

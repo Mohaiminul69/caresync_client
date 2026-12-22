@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560" font-family="Inter, Arial, sans-serif">
+  <rect width="800" height="560" fill="#F7FAFB"/>
+  <rect x="24" y="24" width="752" height="512" rx="18" fill="#FFFFFF" stroke="#CFDCE1" stroke-width="2" stroke-dasharray="10 8"/>
+  <text x="400" y="150" text-anchor="middle" font-size="22" fill="#0B7A75" font-weight="700">CareSync demo data</text>
+  <text x="400" y="215" text-anchor="middle" font-size="40" fill="#0B2536" font-weight="800">Sample: BMDC registration</text>
+  <text x="400" y="290" text-anchor="middle" font-size="20" fill="#46606F">Placeholder file used by seeded doctor profiles.</text>
+  <text x="400" y="322" text-anchor="middle" font-size="20" fill="#46606F">It is not a real document and certifies nothing.</text>
+  <text x="400" y="420" text-anchor="middle" font-size="16" fill="#8FA6B2">Real doctors upload links to their own documents when applying.</text>
+</svg>

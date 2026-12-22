@@ -3,6 +3,7 @@
 import { BadgeCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { DoctorApplication, VerificationStatus } from "@/components/dashboard/operator/doctor-application";
 import { AnalyticsPanel } from "@/components/dashboard/operator/analytics-panel";
 import { PatientQueue } from "@/components/dashboard/operator/patient-queue";
 import { PrescriptionEditor } from "@/components/dashboard/operator/prescription-editor";
@@ -27,6 +28,7 @@ function greeting() {
 function Dashboard({ name }: { name: string }) {
   const [doctor, setDoctor] = useState<OwnDoctor | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [noProfile, setNoProfile] = useState(false);
   // Bumped after queue changes so analytics and the queue reload together.
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState<Appointment | null>(null);
@@ -35,7 +37,10 @@ function Dashboard({ name }: { name: string }) {
   useEffect(() => {
     apiFetch<{ data: OwnDoctor }>("/doctors/me")
       .then(({ data }) => setDoctor(data))
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load your profile."));
+      .catch((err) => {
+        if (err instanceof ApiError && err.code === "NO_DOCTOR_PROFILE") setNoProfile(true);
+        else setError(err instanceof ApiError ? err.message : "Could not load your profile.");
+      });
   }, []);
 
   const openEditor = (appt: Appointment) => {
@@ -43,7 +48,7 @@ function Dashboard({ name }: { name: string }) {
     requestAnimationFrame(() => document.getElementById("prescription")?.scrollIntoView({ behavior: "smooth" }));
   };
 
-  if (!doctor && !error) return <Spinner />;
+  if (!doctor && !error && !noProfile) return <Spinner />;
 
   const today = new Date().toLocaleDateString("en-GB", {
     timeZone: "Asia/Dhaka",
@@ -70,8 +75,12 @@ function Dashboard({ name }: { name: string }) {
         )}
       </header>
 
-      {error || !doctor ? (
+      {noProfile && !doctor ? (
+        <DoctorApplication onSubmitted={setDoctor} />
+      ) : error || !doctor ? (
         <p className="rounded-2xl border border-line bg-card p-6 text-body">{error}</p>
+      ) : doctor.status !== "verified" ? (
+        <VerificationStatus doctor={doctor} onUpdated={setDoctor} />
       ) : (
         <>
           <AnalyticsPanel version={version} />

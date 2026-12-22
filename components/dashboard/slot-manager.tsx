@@ -10,7 +10,11 @@ import type { ConsultMode, Doctor } from "@/lib/doctors";
 import { addDays, dhakaToday, formatDate, formatTime } from "@/lib/time";
 import { cn, formatTaka } from "@/lib/utils";
 
-export type OwnDoctor = Doctor & { status: string };
+export type OwnDoctor = Doctor & {
+  status: "pending" | "verified" | "rejected" | "suspended";
+  statusNote: string;
+  documents: { label: string; url: string }[];
+};
 
 const input =
   "min-h-11.5 rounded-xl border border-line-strong bg-card px-3 text-[15px] font-normal text-ink";
