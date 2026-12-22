@@ -64,7 +64,7 @@ export function Navbar() {
         <div className="flex items-center gap-2.5">
           <ThemeToggle />
           <div className="hidden gap-2.5 sm:flex">
-            <AuthLinks onNavigate={close} />
+            <AuthLinks onNavigate={close} compact />
           </div>
           <button
             type="button"
@@ -86,7 +86,14 @@ export function Navbar() {
   );
 }
 
-function AuthLinks({ onNavigate }: { onNavigate: () => void }) {
+function AuthLinks({
+  onNavigate,
+  compact = false,
+}: {
+  onNavigate: () => void;
+  /** Desktop bar: icon-only logout so the row fits on one line. */
+  compact?: boolean;
+}) {
   const router = useRouter();
   const { data: session, isPending } = useSession();
   const base =
@@ -124,10 +131,17 @@ function AuthLinks({ onNavigate }: { onNavigate: () => void }) {
         <button
           type="button"
           onClick={logout}
-          className={cn(base, "border-line-strong text-ink hover:bg-soft")}
+          aria-label={compact ? "Log out" : undefined}
+          title={compact ? "Log out" : undefined}
+          className={cn(
+            compact
+              ? "flex size-11 shrink-0 items-center justify-center rounded-xl border"
+              : base,
+            "border-line-strong text-ink hover:bg-soft"
+          )}
         >
           <LogOut aria-hidden className="size-4.5" />
-          Log out
+          {!compact && "Log out"}
         </button>
       </>
     );
