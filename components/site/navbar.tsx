@@ -1,14 +1,15 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Menu, UserCog, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/site/logo";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { dashboardPath, signOut, useSession } from "@/lib/auth-client";
+import { initials } from "@/lib/doctors";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -104,7 +105,6 @@ function AuthLinks({
   }
 
   if (session) {
-    const { user } = session;
     async function logout() {
       onNavigate();
       await signOut();
@@ -112,39 +112,7 @@ function AuthLinks({
       router.push("/");
       router.refresh();
     }
-
-    return (
-      <>
-        <Link
-          href={dashboardPath(user.role)}
-          onClick={onNavigate}
-          className={cn(base, "border-brand bg-brand text-white hover:bg-brand-dark")}
-        >
-          {user.image ? (
-            // eslint-disable-next-line @next/next/no-img-element -- avatar URLs come from any host
-            <img src={user.image} alt="" className="size-6 rounded-full object-cover" />
-          ) : (
-            <LayoutDashboard aria-hidden className="size-4.5" />
-          )}
-          Dashboard
-        </Link>
-        <button
-          type="button"
-          onClick={logout}
-          aria-label={compact ? "Log out" : undefined}
-          title={compact ? "Log out" : undefined}
-          className={cn(
-            compact
-              ? "flex size-11 shrink-0 items-center justify-center rounded-xl border"
-              : base,
-            "border-line-strong text-ink hover:bg-soft"
-          )}
-        >
-          <LogOut aria-hidden className="size-4.5" />
-          {!compact && "Log out"}
-        </button>
-      </>
-    );
+    return <UserMenu user={session.user} compact={compact} onNavigate={onNavigate} onLogout={logout} />;
   }
 
   return (
@@ -164,5 +132,140 @@ function AuthLinks({
         Register
       </Link>
     </>
+  );
+}
+
+const ROLE_BADGE: Record<string, string> = { user: "Patient", operator: "Doctor", admin: "Admin" };
+
+/** Second menu entry: where each role's bookings live. */
+const BOOKINGS_LINK: Record<string, { label: string; href: string }> = {
+  user: { label: "My Appointments", href: "/dashboard/patient" },
+  operator: { label: "Schedule Queue", href: "/dashboard/operator#queue" },
+  admin: { label: "All Bookings", href: "/dashboard/admin#bookings" },
+};
+
+type MenuUser = { name: string; email: string; image?: string | null; role?: string | null };
+
+function Avatar({ user, className }: { user: MenuUser; className?: string }) {
+  if (user.image) {
+    // eslint-disable-next-line @next/next/no-img-element -- avatar URLs come from any host
+    return <img src={user.image} alt="" className={cn("shrink-0 rounded-full object-cover", className)} />;
+  }
+  return (
+    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-full bg-mint font-bold text-mint-ink", className)}>
+      {initials(user.name)}
+    </span>
+  );
+}
+
+function UserMenu({
+  user,
+  compact,
+  onNavigate,
+  onLogout,
+}: {
+  user: MenuUser;
+  compact: boolean;
+  onNavigate: () => void;
+  onLogout: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const role = user.role ?? "user";
+  const items = [
+    { label: "Dashboard", href: dashboardPath(role), icon: LayoutDashboard },
+    { ...BOOKINGS_LINK[role], icon: CalendarDays },
+    { label: "Profile Settings", href: "/dashboard/profile", icon: UserCog },
+  ];
+
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const header = (
+    <div className="flex items-center gap-3">
+      <Avatar user={user} className="size-10 text-sm" />
+      <div className="flex min-w-0 flex-col items-start leading-tight">
+        <span className="max-w-44 truncate font-semibold text-ink">{user.name}</span>
+        <span className="truncate text-xs text-muted">{user.email}</span>
+        <span className="mt-1 rounded-full bg-aqua px-2 py-px text-[11px] font-bold text-navy">{ROLE_BADGE[role]}</span>
+      </div>
+    </div>
+  );
+
+  const entries = (close: () => void) => (
+    <>
+      {items.map((item) => (
+        <Link
+          key={item.label}
+          href={item.href}
+          role={compact ? "menuitem" : undefined}
+          onClick={() => {
+            close();
+            onNavigate();
+          }}
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-body hover:bg-soft hover:text-ink"
+        >
+          <item.icon aria-hidden className="size-4.5" />
+          {item.label}
+        </Link>
+      ))}
+      <button
+        type="button"
+        role={compact ? "menuitem" : undefined}
+        onClick={() => {
+          close();
+          onLogout();
+        }}
+        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] font-semibold text-[#C0362C] hover:bg-soft"
+      >
+        <LogOut aria-hidden className="size-4.5" />
+        Log out
+      </button>
+    </>
+  );
+
+  // Mobile menu: the same entries as a plain list.
+  if (!compact) {
+    return (
+      <div className="flex w-full flex-col gap-1 rounded-2xl border border-line p-3">
+        <div className="px-1 pb-2">{header}</div>
+        {entries(() => {})}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex h-11 items-center gap-2 rounded-xl border border-line-strong py-1 pr-2.5 pl-1.5 hover:bg-soft"
+      >
+        <Avatar user={user} className="size-8 text-xs" />
+        <span className="hidden max-w-28 truncate text-[15px] font-semibold xl:inline">{user.name.split(" ").slice(0, 2).join(" ")}</span>
+        <span className="hidden rounded-full bg-aqua px-2 py-px text-[11px] font-bold text-navy xl:inline">{ROLE_BADGE[role]}</span>
+        <ChevronDown aria-hidden className={cn("size-4 text-muted transition", open && "rotate-180")} />
+        <span className="sr-only">Account menu</span>
+      </button>
+      {open && (
+        <div role="menu" className="absolute top-full right-0 z-40 mt-2 flex w-72 flex-col gap-1 rounded-2xl border border-line bg-card p-2 shadow-float">
+          <div className="border-b border-line px-2 pt-1 pb-3">{header}</div>
+          {entries(() => setOpen(false))}
+        </div>
+      )}
+    </div>
   );
 }

@@ -46,6 +46,7 @@ function Receipt({ patient, email }: { patient: string; email: string }) {
   if (a) {
     rows.push(
       ["Doctor", a.doctor.name],
+      ...(detail.doctorBmdcReg ? [["BMDC registration", detail.doctorBmdcReg] as [string, string]] : []),
       ["Appointment", `${formatDate(a.date)} · ${formatTime(a.startTime)} – ${formatTime(a.endTime)}`],
       ["Mode", a.mode === "online" ? "Online video" : `In-person · ${a.clinic.name}, ${a.clinic.address}`]
     );

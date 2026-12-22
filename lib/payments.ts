@@ -18,7 +18,7 @@ export type Payment = {
   createdAt: string;
 };
 
-export type PaymentDetail = { payment: Payment; appointment: Appointment | null };
+export type PaymentDetail = { payment: Payment; appointment: Appointment | null; doctorBmdcReg: string | null };
 
 /** Starts an SSLCommerz sandbox checkout and leaves the site for the gateway page. */
 export async function startPayment(appointmentId: string) {
