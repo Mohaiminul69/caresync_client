@@ -1,11 +1,17 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { DoctorCard } from "@/components/home/doctor-card";
+import { DoctorCard } from "@/components/doctors/doctor-card";
 import { SectionHeading } from "@/components/home/section-heading";
-import { featuredDoctors } from "@/lib/home-data";
+import type { Doctor, Page } from "@/lib/doctors";
+import { serverGet } from "@/lib/server-api";
 
-export function FeaturedSpecialists() {
+export async function FeaturedSpecialists() {
+  const doctors = await serverGet<Page<Doctor>>("/doctors?sort=rating&limit=4")
+    .then((page) => page.data)
+    .catch(() => []);
+  if (doctors.length === 0) return null;
+
   return (
     <section id="specialists" className="py-16 sm:py-24">
       <div className="shell flex flex-col gap-10">
@@ -26,7 +32,7 @@ export function FeaturedSpecialists() {
           </Link>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredDoctors.map((doctor) => (
+          {doctors.map((doctor) => (
             <DoctorCard key={doctor.id} doctor={doctor} />
           ))}
         </div>
