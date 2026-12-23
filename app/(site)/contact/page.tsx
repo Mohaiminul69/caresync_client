@@ -1,6 +1,7 @@
 import { Clock, Mail, MapPin, PhoneCall, Siren } from "lucide-react";
 import type { Metadata } from "next";
 
+import { Reveal } from "@/components/home/reveal";
 import { ContactForm } from "@/components/site/contact-form";
 
 export const metadata: Metadata = {
@@ -57,15 +58,17 @@ export default function ContactPage() {
       </section>
 
       <section className="shell grid gap-5 py-12 md:grid-cols-3">
-        {channels.map((c) => (
-          <a key={c.title} href={c.href} className="card-hover flex flex-col gap-2 rounded-[20px] border border-line bg-card p-6">
+        {channels.map((c, index) => (
+          <Reveal key={c.title} index={index} className="grid">
+            <a href={c.href} className="card-hover flex flex-col gap-2 rounded-[20px] border border-line bg-card p-6">
             <span className="flex size-11 items-center justify-center rounded-xl bg-mint text-mint-ink">
               <c.icon aria-hidden className="size-5" />
             </span>
             <span className="text-sm font-semibold text-muted">{c.title}</span>
             <span className="text-xl font-bold">{c.value}</span>
             <span className="text-sm text-body">{c.note}</span>
-          </a>
+            </a>
+          </Reveal>
         ))}
       </section>
 
@@ -98,14 +101,16 @@ export default function ContactPage() {
         <div className="shell flex flex-col gap-6 py-14">
           <h2 className="text-3xl font-extrabold tracking-tight">Common questions</h2>
           <div className="grid gap-3 md:grid-cols-2">
-            {faqs.map((f) => (
-              <details key={f.q} className="group rounded-2xl border border-line bg-canvas p-5">
+            {faqs.map((f, index) => (
+              <Reveal key={f.q} index={index}>
+                <details className="group rounded-2xl border border-line bg-canvas p-5">
                 <summary className="cursor-pointer list-none font-semibold marker:hidden">
                   <span className="mr-2 inline-block text-brand-ink transition group-open:rotate-45">+</span>
                   {f.q}
                 </summary>
                 <p className="mt-3 text-body">{f.a}</p>
-              </details>
+                </details>
+              </Reveal>
             ))}
           </div>
         </div>
