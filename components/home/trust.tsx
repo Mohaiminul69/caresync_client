@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/home/count-up";
 import { Testimonials } from "@/components/home/testimonials";
 import { metrics } from "@/lib/home-data";
 
@@ -13,7 +14,7 @@ export function Trust() {
             >
               <dt className="text-[15px] text-body">{metric.label}</dt>
               <dd className="font-display text-[40px] leading-[1.5] font-extrabold tracking-[-0.02em] text-brand-ink">
-                {metric.value}
+                <CountUp value={metric.value} />
               </dd>
             </div>
           ))}
