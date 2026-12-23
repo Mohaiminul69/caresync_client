@@ -1,5 +1,6 @@
 import { Calendar, CreditCard, Search, Video } from "lucide-react";
 
+import { Reveal } from "@/components/home/reveal";
 import { SectionHeading } from "@/components/home/section-heading";
 
 const steps = [
@@ -36,8 +37,10 @@ export function HowItWorks() {
         />
         <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(({ title, icon: Icon, text }, index) => (
-            <li
+            <Reveal
+              as="li"
               key={title}
+              index={index}
               className="flex flex-col gap-3.5 rounded-[20px] border border-line bg-card p-7"
             >
               <div className="flex items-center justify-between">
@@ -53,7 +56,7 @@ export function HowItWorks() {
               </div>
               <h3 className="text-xl font-bold">{title}</h3>
               <p className="text-[15px] text-body">{text}</p>
-            </li>
+            </Reveal>
           ))}
         </ol>
       </div>
