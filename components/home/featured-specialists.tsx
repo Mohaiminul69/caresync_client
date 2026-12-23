@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { Reveal } from "@/components/home/reveal";
 import { DoctorCard } from "@/components/doctors/doctor-card";
 import { SectionHeading } from "@/components/home/section-heading";
 import type { Doctor, Page } from "@/lib/doctors";
@@ -32,8 +33,10 @@ export async function FeaturedSpecialists() {
           </Link>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {doctors.map((doctor) => (
-            <DoctorCard key={doctor.id} doctor={doctor} />
+          {doctors.map((doctor, index) => (
+            <Reveal key={doctor.id} index={index} className="grid">
+              <DoctorCard doctor={doctor} />
+            </Reveal>
           ))}
         </div>
       </div>
