@@ -11,6 +11,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Reveal } from "@/components/home/reveal";
 import { SectionHeading } from "@/components/home/section-heading";
 
 export const metadata: Metadata = {
@@ -153,19 +154,18 @@ export default function AboutPage() {
           alike.
         </SectionHeading>
         <div className="grid gap-5 sm:grid-cols-2">
-          {values.map((v) => (
-            <article
-              key={v.title}
-              className="flex gap-4 rounded-[20px] border border-line bg-card p-6"
-            >
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-mint-ink">
-                <v.icon aria-hidden className="size-6" />
-              </span>
-              <div className="flex flex-col gap-1.5">
-                <h3 className="text-lg font-bold">{v.title}</h3>
-                <p className="text-body">{v.text}</p>
-              </div>
-            </article>
+          {values.map((v, index) => (
+            <Reveal key={v.title} index={index} className="grid">
+              <article className="flex gap-4 rounded-[20px] border border-line bg-card p-6">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-mint text-mint-ink">
+                  <v.icon aria-hidden className="size-6" />
+                </span>
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="text-lg font-bold">{v.title}</h3>
+                  <p className="text-body">{v.text}</p>
+                </div>
+              </article>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -178,8 +178,10 @@ export default function AboutPage() {
           />
           <ol className="grid gap-5 md:grid-cols-3">
             {steps.map((s, i) => (
-              <li
+              <Reveal
+                as="li"
                 key={s.title}
+                index={i}
                 className="flex flex-col gap-3 rounded-[20px] bg-canvas p-6"
               >
                 <div className="flex items-center gap-3">
@@ -192,7 +194,7 @@ export default function AboutPage() {
                 </div>
                 <h3 className="text-lg font-bold">{s.title}</h3>
                 <p className="text-body">{s.text}</p>
-              </li>
+              </Reveal>
             ))}
           </ol>
         </div>
@@ -242,30 +244,29 @@ export default function AboutPage() {
             title="Our team and healthcare advisory board"
           />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {team.map((m) => (
-              <article
-                key={m.name}
-                className="flex flex-col gap-3 rounded-[20px] border border-line bg-card p-6"
-              >
-                <span
-                  aria-hidden
-                  className="flex size-14 items-center justify-center rounded-2xl bg-aqua font-display text-lg font-bold text-navy"
-                >
-                  {m.name
-                    .replace("Dr. ", "")
-                    .split(" ")
-                    .map((w) => w[0])
-                    .join("")
-                    .slice(0, 2)}
-                </span>
-                <div>
-                  <h3 className="font-bold">{m.name}</h3>
-                  <div className="text-sm font-semibold text-brand-ink">
-                    {m.role}
+            {team.map((m, index) => (
+              <Reveal key={m.name} index={index} className="grid">
+                <article className="flex flex-col gap-3 rounded-[20px] border border-line bg-card p-6">
+                  <span
+                    aria-hidden
+                    className="flex size-14 items-center justify-center rounded-2xl bg-aqua font-display text-lg font-bold text-navy"
+                  >
+                    {m.name
+                      .replace("Dr. ", "")
+                      .split(" ")
+                      .map((w) => w[0])
+                      .join("")
+                      .slice(0, 2)}
+                  </span>
+                  <div>
+                    <h3 className="font-bold">{m.name}</h3>
+                    <div className="text-sm font-semibold text-brand-ink">
+                      {m.role}
+                    </div>
                   </div>
-                </div>
-                <p className="text-sm text-body">{m.note}</p>
-              </article>
+                  <p className="text-sm text-body">{m.note}</p>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>
