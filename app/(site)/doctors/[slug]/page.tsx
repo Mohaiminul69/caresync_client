@@ -6,6 +6,7 @@ import { cache } from "react";
 
 import { BookingPanel } from "@/components/doctors/booking-panel";
 import { DoctorAvatar } from "@/components/doctors/doctor-avatar";
+import { SaveDoctorButton } from "@/components/home/save-doctor-button";
 import type { PublicSlot } from "@/lib/appointments";
 import { modeLabel, type DoctorDetail } from "@/lib/doctors";
 import { serverGet, ServerApiError } from "@/lib/server-api";
@@ -85,6 +86,7 @@ export default async function DoctorPage({ params }: { params: Params }) {
                     Top rated
                   </span>
                 )}
+                <SaveDoctorButton id={doctor.id} name={doctor.name} className="ml-auto" />
               </div>
               <div className="text-[17px] font-semibold text-brand-ink">
                 {doctor.specialty} · {doctor.focus}
