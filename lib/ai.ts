@@ -48,4 +48,6 @@ export const EXAMPLES = [
   "I have a headache behind my eyes every morning",
   "My knee hurts when I climb stairs",
   "Which doctor for my child’s cough?",
+  "When is my next appointment?",
+  "Can I get a refund if I cancel?",
 ];

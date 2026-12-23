@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { DoctorAvatar } from "@/components/doctors/doctor-avatar";
-import { ApiError, apiFetch } from "@/lib/api";
+import { ApiError, apiFetch, apiStream } from "@/lib/api";
 import { EXAMPLES, URGENCY_STYLE, type Chat, type ChatMessage, type ChatSummary, type SuggestedDoctor, type Triage } from "@/lib/ai";
 import { formatTaka } from "@/lib/appointments";
 import { useSession } from "@/lib/auth-client";
@@ -57,6 +57,10 @@ export function Assistant() {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [loadingChat, setLoadingChat] = useState(false);
+  // Reply text received so far while the assistant is writing; null when not streaming.
+  const [streamText, setStreamText] = useState<string | null>(null);
+  // The finished reply, held back until the typing animation has caught up.
+  const [finalReply, setFinalReply] = useState<ChatMessage | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const signedIn = Boolean(session);
 
@@ -76,7 +80,7 @@ export function Assistant() {
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, sending]);
+  }, [messages, sending, streamText]);
 
   const newCheck = () => {
     setChatId(null);
@@ -116,24 +120,34 @@ export function Assistant() {
     setMessages((m) => [...m, optimistic]);
     setDraft("");
     setSending(true);
+    setStreamText("");
     try {
-      const { data } = await apiFetch<{ data: { chatId: string; title: string; message: ChatMessage } }>("/ai/chat", {
-        method: "POST",
-        body: JSON.stringify({ message, ...(chatId && { chatId }) }),
-      });
-      setMessages((m) => [...m, data.message]);
+      const data = await apiStream<{ chatId: string; title: string; message: ChatMessage }>(
+        "/ai/chat/stream",
+        { message, ...(chatId && { chatId }) },
+        (text) => setStreamText((t) => (t ?? "") + text)
+      );
       if (!chatId) {
         setChatId(data.chatId);
         setChats((list) => [{ id: data.chatId, title: data.title, updatedAt: new Date().toISOString() }, ...list].slice(0, 10));
       }
+      // The streaming bubble hands over to the final message once it has typed everything out.
+      setFinalReply(data.message);
     } catch (err) {
       // Put the text back so nothing typed is lost.
       setMessages((m) => m.slice(0, -1));
       setDraft(message);
-      toast.error(err instanceof ApiError ? err.message : "The assistant could not answer. Please try again.");
-    } finally {
+      setStreamText(null);
       setSending(false);
+      toast.error(err instanceof ApiError ? err.message : "The assistant could not answer. Please try again.");
     }
+  };
+
+  const finishReply = () => {
+    if (finalReply) setMessages((m) => [...m, finalReply]);
+    setFinalReply(null);
+    setStreamText(null);
+    setSending(false);
   };
 
   const ready = signedIn && enabled;
@@ -243,12 +257,18 @@ export function Assistant() {
               )
             )
           )}
-          {sending && (
-            <div className="flex items-center gap-2 self-start rounded-[18px_18px_18px_4px] bg-soft px-4 py-3 text-sm text-muted">
-              <Loader2 aria-hidden className="size-4 animate-spin" />
-              Thinking about your symptoms…
-            </div>
-          )}
+          {sending &&
+            (streamText ? (
+              <StreamingBubble text={streamText} done={finalReply !== null} onFinish={finishReply} />
+            ) : finalReply ? (
+              // Nothing was streamed (e.g. the reply came in one piece): show it straight away.
+              <FinishNow onFinish={finishReply} />
+            ) : (
+              <div className="flex items-center gap-2 self-start rounded-[18px_18px_18px_4px] bg-soft px-4 py-3 text-sm text-muted">
+                <Loader2 aria-hidden className="size-4 animate-spin" />
+                Thinking about your symptoms…
+              </div>
+            ))}
           <div ref={bottom} />
         </div>
 
@@ -294,6 +314,37 @@ export function Assistant() {
       </section>
     </div>
   );
+}
+
+/**
+ * Types the streamed reply out a few characters at a time, so large chunks from the
+ * model read as flowing text. Calls onFinish once the reply is complete and shown.
+ */
+function StreamingBubble({ text, done, onFinish }: { text: string; done: boolean; onFinish: () => void }) {
+  const [shown, setShown] = useState(0);
+
+  useEffect(() => {
+    if (shown < text.length) {
+      // Speeds up when far behind, so long replies never lag much.
+      const step = Math.max(2, Math.ceil((text.length - shown) / 15));
+      const id = setTimeout(() => setShown((n) => Math.min(text.length, n + step)), 20);
+      return () => clearTimeout(id);
+    }
+    if (done) onFinish();
+  }, [shown, text, done, onFinish]);
+
+  return (
+    // Hidden from screen readers while typing; the finished message is announced once.
+    <div aria-hidden className="max-w-[78%] self-start rounded-[18px_18px_18px_4px] bg-soft px-4 py-3 text-[15px] whitespace-pre-line">
+      {text.slice(0, shown)}
+      <span aria-hidden className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-brand-ink" />
+    </div>
+  );
+}
+
+function FinishNow({ onFinish }: { onFinish: () => void }) {
+  useEffect(() => onFinish(), [onFinish]);
+  return null;
 }
 
 function TriageCard({ message, triage }: { message: ChatMessage; triage: Triage }) {
