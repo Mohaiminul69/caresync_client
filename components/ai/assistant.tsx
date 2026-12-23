@@ -154,7 +154,8 @@ export function Assistant() {
 
   return (
     <div className="shell flex flex-wrap items-stretch gap-6 pt-8 pb-24">
-      <aside className="flex max-w-full flex-[1_1_260px] flex-col gap-5 lg:max-w-75">
+      {/* On phones the chat comes first, so it is not pushed below the fold. */}
+      <aside className="flex max-w-full flex-[1_1_260px] flex-col gap-5 max-lg:order-last lg:max-w-75">
         <button
           type="button"
           onClick={newCheck}
